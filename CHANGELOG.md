@@ -1,3 +1,7 @@
+# 4.1.2
+
+* Updated dependencies
+
 # 4.1.0
 
 * Updated dependencies
