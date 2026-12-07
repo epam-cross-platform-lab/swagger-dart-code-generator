@@ -6,15 +6,15 @@ environment:
   sdk: ">=3.8.0 <4.0.0"
 
 dependencies:
-  chopper: 8.4.0
-  collection: 1.19.1
-  http: 1.5.0
-  json_annotation: 4.9.0
+  chopper: ^8.4.0
+  collection: ^1.19.1
+  http: ^1.6.0
+  json_annotation: ^4.9.0
 
 dev_dependencies:
   swagger_dart_code_generator:
     path: ../
-  chopper_generator: 8.5.0
-  build_runner: 2.10.4
-  json_serializable: 6.11.3
-  lints: 6.0.0
+  chopper_generator: ^8.4.0
+  build_runner: ^2.15.1
+  json_serializable: ^6.11.2
+  lints: ^6.1.0
