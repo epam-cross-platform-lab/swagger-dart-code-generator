@@ -1834,22 +1834,25 @@ $copyWithMethod
       return '';
     }
 
+    // A single && chain becomes deeply nested JavaScript in dart2js for large models.
     final checks = splittedProperties
         .map(
           (e) =>
               '''
-(identical(other.$e, $e) ||
-                const DeepCollectionEquality().equals(other.$e, $e))
-    ''',
+    if (!identical(other.$e, $e) &&
+        !const DeepCollectionEquality().equals(other.$e, $e)) {
+      return false;
+    }''',
         )
-        .join(' && ');
+        .join('\n');
 
     return '''
 @override
   bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other is $validatedClassName &&
-            $checks);
+    if (identical(this, other)) return true;
+    if (other is! $validatedClassName) return false;
+$checks
+    return true;
   }
     ''';
   }
