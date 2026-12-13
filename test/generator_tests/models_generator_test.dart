@@ -587,20 +587,26 @@ void main() {
       expect(result, isEmpty);
     });
 
-    test("Should return generated equals", () {
+    test("Should check each field separately to avoid deeply nested JS", () {
       const className = 'Animals';
       final expected = '''
 @override
   bool operator ==(Object other) {
-    return identical(this, other) ||
-        (other is Animals &&
-            (identical(other.foo, foo) ||
-                const DeepCollectionEquality().equals(other.foo, foo))
-    );
+    if (identical(this, other)) return true;
+    if (other is! Animals) return false;
+    if (!identical(other.foo, foo) &&
+        !const DeepCollectionEquality().equals(other.foo, foo)) {
+      return false;
+    }
+    if (!identical(other.bar, bar) &&
+        !const DeepCollectionEquality().equals(other.bar, bar)) {
+      return false;
+    }
+    return true;
   }
     ''';
       final result = generator.generateEqualsOverride(
-        "final String foo;",
+        "final String foo;\nfinal List<int>? bar;",
         className,
         generator.options,
       );
