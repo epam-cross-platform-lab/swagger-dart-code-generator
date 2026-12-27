@@ -942,6 +942,12 @@ static $returnType $fromJsonFunction($valueType? value) => $enumNameCamelCase$fr
       }
 
       typeName = getValidatedClassName(className);
+
+      if (!className.startsWith('enums.') &&
+          !basicTypesMap.containsKey(typeName) &&
+          !allEnumListNames.contains(typeName)) {
+        typeName += options.modelPostfix;
+      }
     } else if (allOf.first.type.isNotEmpty && kBasicTypesMap.containsKey(allOf.first.type)) {
       typeName = kBasicTypesMap[allOf.first.type]!;
     } else {
@@ -1483,7 +1489,18 @@ static $returnType $fromJsonFunction($valueType? value) => $enumNameCamelCase$fr
       propertyName = getParameterName(propertyName, propertyNames);
 
       propertyNames.add(propertyName);
-      if (prop.type.isNotEmpty) {
+
+      // `type: object` next to a single `allOf: [$ref]` is the usual way to
+      // spell a nullable reference in OpenAPI 3.0, so resolve it through allOf
+      // instead of falling back to `Object`.
+      final isObjectWithAllOfRef =
+          prop.type == 'object' &&
+          prop.allOf.length == 1 &&
+          prop.allOf.first.hasRef &&
+          prop.properties.isEmpty &&
+          !prop.hasAdditionalProperties;
+
+      if (prop.type.isNotEmpty && !isObjectWithAllOfRef) {
         results.add(
           generatePropertyContentByType(
             prop,

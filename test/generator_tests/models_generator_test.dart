@@ -730,4 +730,81 @@ void main() {
       expect(result, contains('toJson(json) => customUuidToString(json);'));
     });
   });
+
+  group('Property with type object and a single allOf reference', () {
+    const schemas = r'''
+{
+  "openapi": "3.0.0",
+  "info": {"title": "Example", "version": "1.0.0"},
+  "components": {
+    "schemas": {
+      "ExampleObject": {
+        "type": "object",
+        "properties": {
+          "gadget": {
+            "nullable": true,
+            "type": "object",
+            "allOf": [{"$ref": "#/components/schemas/Gadget"}]
+          },
+          "gadgetWithoutType": {
+            "nullable": true,
+            "allOf": [{"$ref": "#/components/schemas/Gadget"}]
+          },
+          "requiredGadget": {
+            "type": "object",
+            "allOf": [{"$ref": "#/components/schemas/Gadget"}]
+          },
+          "anything": {"type": "object"}
+        },
+        "required": ["requiredGadget"]
+      },
+      "Gadget": {
+        "type": "object",
+        "properties": {
+          "id": {"type": "string"},
+          "name": {"type": "string"}
+        },
+        "required": ["id", "name"]
+      }
+    }
+  }
+}
+''';
+
+    String generateModels({String modelPostfix = ''}) {
+      return SwaggerModelsGeneratorV3(
+        GeneratorOptions(
+          inputFolder: '',
+          outputFolder: '',
+          modelPostfix: modelPostfix,
+        ),
+      ).generate(
+        root: SwaggerRoot.parse(schemas),
+        fileName: 'fileName',
+        allEnums: [],
+      );
+    }
+
+    test('Should resolve the referenced model instead of Object', () {
+      final result = generateModels();
+
+      expect(result, contains(RegExp(r'final Gadget\? gadget;')));
+      expect(result, contains(RegExp(r'final Gadget\? gadgetWithoutType;')));
+      expect(result, contains(RegExp(r'final Gadget requiredGadget;')));
+    });
+
+    test('Should add the model postfix to the referenced model', () {
+      final result = generateModels(modelPostfix: 'Dto');
+
+      expect(result, contains(RegExp(r'final GadgetDto\? gadget;')));
+      expect(result, contains(RegExp(r'final GadgetDto\? gadgetWithoutType;')));
+      expect(result, contains(RegExp(r'final GadgetDto requiredGadget;')));
+    });
+
+    test('Should keep Object for a property without a reference', () {
+      final result = generateModels();
+
+      expect(result, contains(RegExp(r'final Object\? anything;')));
+    });
+  });
 }
